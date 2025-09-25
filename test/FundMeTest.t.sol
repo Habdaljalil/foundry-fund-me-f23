@@ -9,10 +9,16 @@ contract FundMeTest is Test {
     FundMe fundMe;
     DeployFundMe deployFundMe;
 
+    address USER = makeAddr("user");
+    uint256 constant SEND_VALUE = 0.1 ether;
+    uint256 constant STARTING_BALANCE = 10 ether;
+
     function setUp() external {
         // us --> FundMeTest --> FundMe
         // First function to run in contract;
         // it's not an actual test
+        vm.deal(USER, STARTING_BALANCE);
+
         deployFundMe = new DeployFundMe();
         fundMe = deployFundMe.run();
     }
@@ -45,6 +51,32 @@ contract FundMeTest is Test {
     }
 
     function testFundUpdatesFundedDataStructure() public {
-        fundMe.fund{value: 10e18}();
+        vm.prank(USER); // The next TX sent by user
+        fundMe.fund{value: SEND_VALUE}();
+        uint256 amountFunded = fundMe.getAddressToAmountFunded(USER);
+        assertEq(amountFunded, SEND_VALUE);
+    }
+
+    function testAddsFunderToArrayofFunders() public {
+        vm.prank(USER);
+        fundMe.fund{value: SEND_VALUE}();
+        address funder = fundMe.getFunder(0);
+        // This will be the first transaction
+        assertEq(funder, USER); 
+    }
+
+    function testWithdrawForNotOwner() public {
+        vm.prank(USER); // USER != owner => msg.sender
+        vm.expectRevert();
+        fundMe.withdraw();
+    }
+
+    function testWithdrawForOwner() public {
+        console.log(msg.sender, fundMe.i_owner());
+        uint256 ownerBalanceBefore = msg.sender.balance;
+        fundMe.fund{value: SEND_VALUE}();
+        fundMe.withdraw();
+        uint256 ownerBalanceAfter = msg.sender.balance;
+        assertEq(ownerBalanceBefore, ownerBalanceAfter - SEND_VALUE);
     }
 }
