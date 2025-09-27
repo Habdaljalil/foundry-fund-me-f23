@@ -11,9 +11,10 @@ contract FundMeTest is Test {
 
     address USER = makeAddr("user");
     address OWNER;
+
     uint256 constant SEND_VALUE = 0.1 ether;
     uint256 constant STARTING_BALANCE = 10 ether;
-
+    uint256 constant GAS_PRICE = 1;
     function setUp() external {
         // us --> FundMeTest --> FundMe
         // First function to run in contract;
@@ -98,9 +99,16 @@ contract FundMeTest is Test {
         uint256 startingFundMeBalance = address(fundMe).balance;
 
         // Act
-        vm.prank(OWNER);
-        fundMe.withdraw();
+        // uint256 gasStart = gasleft(); // 1000
+        // // gasLeft = built in solidity function --> how much gas left in call
 
+        vm.txGasPrice(GAS_PRICE);
+        vm.prank(OWNER); 
+        fundMe.withdraw(); // c: 200
+
+        // uint256 gasEnd = gasleft(); //800
+        // uint256 gasUsed = (gasStart - gasEnd) * tx.gasprice;
+        // console.log(gasUsed);
         // Assert
         uint256 endingOwnerBalance = OWNER.balance;
         uint256 endingFundMeBalance = address(fundMe).balance;
@@ -126,7 +134,8 @@ contract FundMeTest is Test {
         uint256 startingFundMeBalance = address(fundMe).balance;
 
         vm.startPrank(OWNER);
-        fundMe.withdraw();
+        fundMe.withdraw(); // Should have spent gas?
+        // Anvil gas price = 0; not realistic
         vm.stopPrank();
         // Anything between start/stop uses OWNER
 
