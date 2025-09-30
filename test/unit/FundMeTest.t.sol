@@ -2,8 +2,8 @@
 pragma solidity ^0.8.30;
 
 import {Test, console} from "forge-std/Test.sol";
-import {FundMe} from "../src/FundMe.sol";
-import {DeployFundMe} from "../script/DeployFundMe.s.sol";
+import {FundMe} from "../../src/FundMe.sol";
+import {DeployFundMe} from "../../script/DeployFundMe.s.sol";
 
 contract FundMeTest is Test {
     FundMe fundMe;
@@ -15,6 +15,7 @@ contract FundMeTest is Test {
     uint256 constant SEND_VALUE = 0.1 ether;
     uint256 constant STARTING_BALANCE = 10 ether;
     uint256 constant GAS_PRICE = 1;
+
     function setUp() external {
         // us --> FundMeTest --> FundMe
         // First function to run in contract;
@@ -103,7 +104,7 @@ contract FundMeTest is Test {
         // // gasLeft = built in solidity function --> how much gas left in call
 
         vm.txGasPrice(GAS_PRICE);
-        vm.prank(OWNER); 
+        vm.prank(OWNER);
         fundMe.withdraw(); // c: 200
 
         // uint256 gasEnd = gasleft(); //800
@@ -135,6 +136,33 @@ contract FundMeTest is Test {
 
         vm.startPrank(OWNER);
         fundMe.withdraw(); // Should have spent gas?
+        // Anvil gas price = 0; not realistic
+        vm.stopPrank();
+        // Anything between start/stop uses OWNER
+
+        assertEq(address(fundMe).balance, 0);
+        assertEq(startingFundMeBalance + startingOwnerBalance, OWNER.balance);
+    }
+
+    function testWithdrawFromMultipleFundersCheaper() public funded {
+        uint160 numberOfFunders = 100;
+        uint160 startingFunderIndex = 1;
+        // address(0) --> reverts; we start at 1
+        for (uint160 i = startingFunderIndex; i < numberOfFunders; i++) {
+            // vm.prank new address
+            // vm.deal new addresss
+            // fund the fundMe
+            hoax(address(i), SEND_VALUE);
+            fundMe.fund{value: SEND_VALUE}();
+            // must use uint160 because it has the
+            // same # of bytes as address(castable)
+        }
+
+        uint256 startingOwnerBalance = OWNER.balance;
+        uint256 startingFundMeBalance = address(fundMe).balance;
+
+        vm.startPrank(OWNER);
+        fundMe.cheaperWithdraw(); // Should have spent gas?
         // Anvil gas price = 0; not realistic
         vm.stopPrank();
         // Anything between start/stop uses OWNER

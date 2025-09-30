@@ -1,1 +1,12 @@
-FundMeTest:testWithdrawFromMultipleFunders() (gas: 4854628)
+FundMeTest:testAddsFunderToArrayofFunders() (gas: 102920)
+FundMeTest:testFundFailsWithoutEnoughETH() (gas: 25159)
+FundMeTest:testFundUpdatesFundedDataStructure() (gas: 102526)
+FundMeTest:testMinimumDollarIsFive() (gas: 5839)
+FundMeTest:testOwnerIsMsgSender() (gas: 7075)
+FundMeTest:testPriceFeedVersionIsAccurate() (gas: 254)
+FundMeTest:testWithdrawForNotOwner() (gas: 102390)
+FundMeTest:testWithdrawFromMultipleFunders() (gas: 4,720,245)
+FundMeTest:testWithdrawFromMultipleFundersCheaper() (gas: 4,711,615)
+FundMeTest:testWithdrawWithASingleFunder() (gas: 87472)
+
+9000 gas saved
