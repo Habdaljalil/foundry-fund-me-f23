@@ -7,8 +7,8 @@
   },
   "lib/foundry-devops": {
     "tag": {
-      "name": "0.4.0",
-      "rev": "efff097a87e70c3d15661c9f2a2daeae0b33d5d5"
+      "name": "0.2.2",
+      "rev": "df9f90b490423578142b5dd50752db9427efb2ac"
     }
   }
 }
