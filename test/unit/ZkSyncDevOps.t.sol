@@ -19,12 +19,13 @@ contract ZkSyncDevOps is Test, ZkSyncChainChecker, FoundryZkSyncChecker {
         assert(success);
     }
 
-    // You'll need `ffi=true` in your foundry.toml to run this test
-    // // Remove the `onlyVanillaFoundry`, then run `foundryup-zksync` and then
-    // // `forge test --mt testZkSyncFoundryFails --zksync`
-    // // and this will fail!
-    // function testZkSyncFoundryFails() public onlyVanillaFoundry {
+    // // You'll need `ffi=true` in your foundry.toml to run this test
+    // // // Remove the `onlyVanillaFoundry`, then run `foundryup-zksync` and then
+    // // // `forge test --mt testZkSyncFoundryFails --zksync`
+    // // // and this will fail!
+    // function testZkSyncFoundryFails() public {
     //     bool exists = vm.keyExistsJson('{"hi": "true"}', ".hi");
     //     assert(exists);
     // }
+    // // zksync supports this now; it doesn't fail
 }
